@@ -555,7 +555,7 @@ PrefabInstance:
       objectReference: {fileID: 6950892157030645759, guid: 65dca428c42b65546b61a621462a13eb, type: 3}
     - target: {fileID: 4885773850941593553, guid: 5b409c3b054b84f49a5a814c58fed835, type: 3}
       propertyPath: spawnPrefabs.Array.size
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5183133930005618026, guid: 5b409c3b054b84f49a5a814c58fed835, type: 3}
       propertyPath: debugLog
