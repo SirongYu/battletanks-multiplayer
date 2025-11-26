@@ -7,10 +7,16 @@ public class TankController : MonoBehaviour
     public float speed = 25f;
     public float rotSpeed = 50f;
     public bool isGrounded = true;
+    public Vector3 startPos = Vector3.zero;
+    public Vector3 startRot = Vector3.zero;
 
+
+    
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        startPos = transform.position;
+        startRot = transform.localEulerAngles;
     }
 
     void FixedUpdate()
