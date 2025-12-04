@@ -1,25 +1,31 @@
-using UnityEngine;
+﻿using UnityEngine;
 using Mirror;
 
 public class TankGun : NetworkBehaviour
 {
-    [SerializeField] Transform bulletPrefab;
+    [SerializeField] GameObjType GameObjType;
     [SerializeField] Transform bulletSpawnPoint;
-    [SerializeField] float bullet = 20f;
+    [SerializeField] int bulletSpeed = 20;
+    [SerializeField] int damage = 10;
     //Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (Input.GetKeyDown(KeyCode.Space) && isLocalPlayer)
         {
-            ShootBullet();
-            CmdShootBullet();
+            StartShoot(); 
         }
+    }
 
+    public void StartShoot()
+    {
+        ShootBullet();
+        CmdShootBullet();
     }
 
     void ShootBullet()
     {
-        Instantiate(bulletPrefab, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
+        var bt = GameManager.Instance.CreateObjByType(GameObjType.Bullet, bulletSpawnPoint.position, bulletSpawnPoint.rotation, false);
+        bt.GetComponent<Bullet>().InitData(GameObjType, damage, bulletSpeed);
     }
 
     [Command]
@@ -30,7 +36,7 @@ public class TankGun : NetworkBehaviour
     [ClientRpc(includeOwner = false)]
     void RpcShootBullet()
     {
-
+        ShootBullet();
     }
 
 

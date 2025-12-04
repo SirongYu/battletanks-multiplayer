@@ -1,91 +1,93 @@
+﻿using Mirror;
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using static UnityEngine.EventSystems.EventTrigger;
 
-/// <summary>
-/// Singleton Game Manager for handling global game state,
-/// including scene management and player data.
-/// </summary>
-public class GameManager : MonoBehaviour
+public class GameManager : SingletonMono<GameManager>
 {
-	// -----------------------------
-	// Singleton Instance
-	// -----------------------------
-	public static GameManager Instance { get; private set; }
+	//load player name on tank and show name
+	private string playerName;    
 
-	// -----------------------------
-	// Fields
-	// -----------------------------
-	[SerializeField] 
-	private string currentScene;   // Tracks the currently loaded scene
-
-	public string playerName;      // Stores the player's name
-
-	// -----------------------------
-	// Unity Lifecycle
-	// -----------------------------
-	private void Awake()
+	public string PlayerName
 	{
-		// Ensure only one GameManager exists across scenes
-		if (Instance == null)
+		get
 		{
-			Instance = this;
-			// Optional: uncomment to persist across scenes
-			// DontDestroyOnLoad(gameObject);
+			return playerName;
 		}
-		else if (Instance != this)
+		set
 		{
-			Destroy(gameObject);
-			return;
-		}
-
-		Init();
-	}
-
-	// -----------------------------
-	// Initialization
-	// -----------------------------
-	/// <summary>
-	/// Sets up initial state when the game starts.
-	/// </summary>
-	private void Init()
-	{
-		// If only one scene is loaded (likely startup),
-		// default to the main menu scene
-		if (SceneManager.sceneCount == 1)
-		{
-			SetSceneName("01 Menu");
+			playerName = value;
 		}
 	}
+    private Dictionary<GameObjType, GameObject> createObjDic = new Dictionary<GameObjType, GameObject>();
+	public GameObjectScript objectScript;
+	public Vector3 createPos;
 
-	// -----------------------------
-	// Scene Management
-	// -----------------------------
-	/// <summary>
-	/// Loads a new scene additively and unloads the previous one.
-	/// </summary>
-	/// <param name="name">Scene name to load.</param>
-	public void SetSceneName(string name)
+	//if is only client
+	private bool isOnlyClient = false;
+	public bool IsOnlyClient
 	{
-		// Unload previous scene if more than one is loaded
-		if (SceneManager.sceneCount > 1 && !string.IsNullOrEmpty(currentScene))
-		{
-			SceneManager.UnloadSceneAsync(currentScene);
-		}
-
-		// Load new scene additively
-		SceneManager.LoadScene(name, LoadSceneMode.Additive);
-		currentScene = name;
+		set { isOnlyClient = value; }
+		get { return isOnlyClient; }
 	}
 
-	// -----------------------------
-	// Player Data Management
-	// -----------------------------
-	/// <summary>
-	/// Updates the stored player name.
-	/// </summary>
-	/// <param name="name">New player name.</param>
-	public void ChangeName(string name)
+
+	//this is the ip address for multiplayers
+    private string ipAddress = "localhost";
+    public string IpAddress
+    {
+        set { ipAddress = value; }
+        get { return ipAddress; }
+    }
+	public Action<int> OnEnemyDie;
+	public Action<int, bool> OnPlayerAddHp;
+	public Action<int, bool> OnTowerOnHit;
+	private int enemyDieCount;
+	public bool isCheckHost;
+	public List<DropItemData> dropItemData = new List<DropItemData>();
+	public  void AddEnemyDieCount(int enemyId)
 	{
-		playerName = name;
-	}
+		enemyDieCount++;
+		OnEnemyDie?.Invoke(enemyId);
+    }
+    public void PlayerAddHp(int hp, bool isValue)
+    {
+        OnPlayerAddHp?.Invoke(hp, isValue);
+    }
+    public void TowerOnHit(int hp, bool isValue)
+    {
+        OnTowerOnHit?.Invoke(hp, isValue);
+    }
+    protected override void OnStart()
+    {
+        base.OnStart();
+		createObjDic = objectScript.GetGameObjectDic();
+    }
+
+    public GameObject CreateObjByType(GameObjType createType, Vector3 pos, Quaternion rotation, bool isSpawn = true)
+	{
+		var ins = Instantiate(createObjDic[createType], pos, rotation);
+        if (NetworkServer.active && isSpawn)
+        {
+            NetworkServer.Spawn(ins);
+        }
+        return ins;
+    }
+
+	public DropItemData GetDropItemData()
+	{
+		var index = UnityEngine.Random.Range(0, dropItemData.Count);
+		return dropItemData[index];
+    }
+
+	public void StopGame()
+	{
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+	Application.Quit();
+#endif
+    }
 }

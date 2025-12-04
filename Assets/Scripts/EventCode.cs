@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -7,18 +7,19 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 
+//this scirpt is for start scene and quit game
 public class EventCode : MonoBehaviour
 {
 
     public void ButtonStart()
     {
-        SceneManager.LoadScene("01MenuScene");
+        SceneManager.LoadScene(GlobalConst.MenuScene);
     }
 
 
     public void ButtonQuit()
     {
-        UnityEngine.Application.Quit();
+        GameManager.Instance.StopGame();
     }
 
 

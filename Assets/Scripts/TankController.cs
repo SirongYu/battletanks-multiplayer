@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class TankController : MonoBehaviour
 {
@@ -21,7 +21,7 @@ public class TankController : MonoBehaviour
 
     void FixedUpdate()
     {
-
+        //for player controlling tank's movement and rotation
         float translation, rotation;
 
         translation = Input.GetAxis("Vertical") * speed * Time.fixedDeltaTime;
@@ -31,7 +31,12 @@ public class TankController : MonoBehaviour
 
         rb.MovePosition(rb.position + transform.forward * translation);
         rb.MoveRotation(rb.rotation * turn);
-        
+
+        //when tank drops, set tank to starting point
+        if (transform.position.y < -3f)
+        {
+            transform.position = GameManager.Instance.createPos;
+        }
     }
 
 }

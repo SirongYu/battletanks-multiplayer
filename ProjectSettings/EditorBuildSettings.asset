@@ -14,5 +14,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/01MenuScene.unity
     guid: 0fd8282579cb98547a0b651d63c26a0e
+  - enabled: 1
+    path: Assets/Scenes/02MainScene.unity
+    guid: 0a11dbce78e41804f87aea155ab8a12d
+  - enabled: 1
+    path: Assets/Scenes/03GameOverScene.unity
+    guid: c9667f05caf835845b0a9c92e50f5280
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
